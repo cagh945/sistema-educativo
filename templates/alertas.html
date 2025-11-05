@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertas - Colegio El Cafetal</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-primario: #2E7D32;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--color-primario) 0%, #1B5E20 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .alerta-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .alerta-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .alerta-alta {
+            border-left-color: #F44336;
+        }
+        
+        .alerta-media {
+            border-left-color: #FFC107;
+        }
+        
+        .alerta-baja {
+            border-left-color: #2196F3;
+        }
+        
+        .badge-nivel {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .stats-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="bi bi-mortarboard-fill me-2"></i>
+                Colegio El Cafetal
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">
+                            <i class="bi bi-box-arrow-right me-1"></i> Salir
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid p-4">
+        <div class="row">
+            <!-- Panel Principal de Alertas -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>
+                        <i class="bi bi-bell text-danger me-2"></i>
+                        Sistema de Alertas
+                    </h2>
+                    
+                    <!-- Filtros -->
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-secondary active" onclick="filtrarAlertas('todas')">
+                            Todas
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" onclick="filtrarAlertas('alta')">
+                            Alta
+                        </button>
+                        <button type="button" class="btn btn-outline-warning" onclick="filtrarAlertas('media')">
+                            Media
+                        </button>
+                        <button type="button" class="btn btn-outline-info" onclick="filtrarAlertas('baja')">
+                            Baja
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de Alertas -->
+                <div id="listaAlertas">
+                    {% if alertas %}
+                        {% for alerta in alertas %}
+                        <div class="alerta-card alerta-{{ alerta.nivel }}" data-nivel="{{ alerta.nivel }}">
+                            <div class="row align-items-center">
+                                <div class="col-md-1 text-center">
+                                    {% if alerta.nivel == 'alta' %}
+                                    <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 2rem;"></i>
+                                    {% elif alerta.nivel == 'media' %}
+                                    <i class="bi bi-exclamation-circle-fill text-warning" style="font-size: 2rem;"></i>
+                                    {% else %}
+                                    <i class="bi bi-info-circle-fill text-info" style="font-size: 2rem;"></i>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-7">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <strong class="me-3">{{ alerta.estudiante.nombre }}</strong>
+                                        <span class="badge badge-nivel bg-{{ 'danger' if alerta.nivel == 'alta' else ('warning' if alerta.nivel == 'media' else 'info') }}">
+                                            {{ alerta.tipo|upper }}
+                                        </span>
+                                    </div>
+                                    <p class="mb-1">{{ alerta.mensaje }}</p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        {{ alerta.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}
+                                    </small>
+                                </div>
+                                
+                                <div class="col-md-4 text-end">
+                                    <a href="/estudiante/{{ alerta.id_est }}" class="btn btn-outline-primary btn-sm me-2">
+                                        <i class="bi bi-eye"></i> Ver Estudiante
+                                    </a>
+                                    <form method="POST" action="/alertas/resolver/{{ alerta.id }}" style="display: inline;">
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            <i class="bi bi-check-circle"></i> Resolver
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-success text-center" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <strong>¡Excelente!</strong> No hay alertas pendientes en este momento.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Panel de Estadísticas -->
+            <div class="col-lg-3">
+                <div class="stats-box mb-3 border-danger">
+                    <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 2rem;"></i>
+                    <div class="stats-number text-danger" id="contadorAlta">
+                        {{ alertas|selectattr('nivel', 'equalto', 'alta')|list|length }}
+                    </div>
+                    <div class="text-muted">Alertas de Prioridad Alta</div>
+                </div>
+                
+                <div class="stats-box mb-3 border-warning">
+                    <i class="bi bi-exclamation-circle-fill text-warning" style="font-size: 2rem;"></i>
+                    <div class="stats-number text-warning" id="contadorMedia">
+                        {{ alertas|selectattr('nivel', 'equalto', 'media')|list|length }}
+                    </div>
+                    <div class="text-muted">Alertas de Prioridad Media</div>
+                </div>
+                
+                <div class="stats-box mb-3 border-info">
+                    <i class="bi bi-info-circle-fill text-info" style="font-size: 2rem;"></i>
+                    <div class="stats-number text-info" id="contadorBaja">
+                        {{ alertas|selectattr('nivel', 'equalto', 'baja')|list|length }}
+                    </div>
+                    <div class="text-muted">Alertas de Prioridad Baja</div>
+                </div>
+
+                <!-- Tipos de Alertas -->
+                <div class="stats-box">
+                    <h6 class="text-uppercase fw-bold mb-3">Tipos de Alertas</h6>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="bi bi-calendar-x text-danger me-2"></i>Asistencia</span>
+                        <strong>{{ alertas|selectattr('tipo', 'equalto', 'asistencia')|list|length }}</strong>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="bi bi-graph-down text-warning me-2"></i>Rendimiento</span>
+                        <strong>{{ alertas|selectattr('tipo', 'equalto', 'rendimiento')|list|length }}</strong>
+                    </div>
+                </div>
+
+                <!-- Acciones Rápidas -->
+                <div class="stats-box mt-3">
+                    <h6 class="text-uppercase fw-bold mb-3">Acciones Rápidas</h6>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-sm btn-primary" onclick="location.href='/asistencia'">
+                            <i class="bi bi-calendar-check me-2"></i>Registrar Asistencia
+                        </button>
+                        
+                        <button class="btn btn-sm btn-outline-secondary" onclick="location.href='/reportes'">
+                            <i class="bi bi-file-pdf me-2"></i>Generar Reporte
+                        </button>
+                        
+                        <button class="btn btn-sm btn-outline-success" onclick="resolverTodas()">
+                            <i class="bi bi-check-all me-2"></i>Resolver Todas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Filtrar alertas por nivel
+        function filtrarAlertas(nivel) {
+            const alertas = document.querySelectorAll('.alerta-card');
+            
+            alertas.forEach(alerta => {
+                if (nivel === 'todas' || alerta.dataset.nivel === nivel) {
+                    alerta.style.display = 'block';
+                } else {
+                    alerta.style.display = 'none';
+                }
+            });
+            
+            // Actualizar botones activos
+            document.querySelectorAll('.btn-group button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // Resolver todas las alertas
+        function resolverTodas() {
+            if (confirm('¿Estás seguro de resolver todas las alertas?')) {
+                // Aquí iría la lógica para resolver todas
+                alert('Funcionalidad en desarrollo');
+            }
+        }
+        
+        // Auto-actualizar cada 30 segundos
+        setInterval(() => {
+            location.reload();
+        }, 30000);
+    </script>
+</body>
+</html>

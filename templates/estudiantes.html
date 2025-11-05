@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudiantes - Colegio El Cafetal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar igual al dashboard -->
+    <div class="container-fluid p-4">
+        <h2><i class="bi bi-people"></i> Lista de Estudiantes</h2>
+        
+        <!-- Filtros -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" id="buscar" placeholder="Buscar estudiante...">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="filtroGrado">
+                    <option value="Todos">Todos los grados</option>
+                    {% for grado in grados %}
+                    <option value="{{ grado }}">{{ grado }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <!-- Tabla -->
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Grado</th>
+                    <th>Edad</th>
+                    <th>Promedio</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for est in estudiantes %}
+                <tr>
+                    <td>{{ est.id_est }}</td>
+                    <td>{{ est.nombre }}</td>
+                    <td>{{ est.grado }}</td>
+                    <td>{{ est.edad }}</td>
+                    <td>{{ "%.2f"|format(est.promedio_anual) }}</td>
+                    <td>
+                        <a href="/estudiante/{{ est.id_est }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-eye"></i> Ver
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
+{% extends "base.html" %}
+
+{% block title %}Estudiantes{% endblock %}
+
+{% block extra_css %}
+<style>
+    .estudiante-row {
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .estudiante-row:hover {
+        background-color: rgba(46, 125, 50, 0.05);
+        transform: scale(1.01);
+    }
+    
+    .promedio-badge {
+        font-size: 1.1rem;
+        padding: 8px 15px;
+        border-radius: 25px;
+    }
+    
+    .search-box {
+        position: relative;
+    }
+    
+    .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+    }
+    
+    .search-box input {
+        padding-left: 45px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">
+                <i class="bi bi-people text-primary me-2"></i>
+                Lista de Estudiantes
+            </h2>
+            <p class="text-muted mb-0">Gestión y seguimiento de estudiantes</p>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" onclick="exportTableToCSV('tablaEstudiantes', 'estudiantes.csv')">
+                <i class="bi bi-download me-2"></i>Exportar
+            </button>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNuevoEstudiante">
+                <i class="bi bi-plus-circle me-2"></i>Nuevo Estudiante
+            </button>
+        </div>
+    </div>
+    
+    <!-- Filtros y Búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <!-- Búsqueda -->
+                <div class="col-md-5">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" id="buscarEstudiante" 
+                               placeholder="Buscar por nombre, ID o grado...">
+                    </div>
+                </div>
+                
+                <!-- Filtro por Grado -->
+                <div class="col-md-3">
+                    <select class="form-select" id="filtroGrado" onchange="filtrarPorGrado()">
+                        <option value="Todos" {% if grado_filtro == 'Todos' %}selected{% endif %}>
+                            Todos los grados
+                        </option>
+                        {% for grado in grados %}
+                        <option value="{{ grado }}" {% if grado_filtro == grado %}selected{% endif %}>
+                            {{ grado }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Filtro por Promedio -->
+                <div class="col-md-2">
+                    <select class="form-select" id="filtroPromedio" onchange="filtrarPorPromedio()">
+                        <option value="todos">Todos</option>
+                        <option value="excelente">Excelente (4.5+)</option>
+                        <option value="bueno">Bueno (4.0-4.49)</option>
+                        <option value="aceptable">Aceptable (3.5-3.99)</option>
+                        <option value="bajo">Bajo (&lt;3.5)</option>
+                    </select>
+                </div>
+                
+                <!-- Ordenar -->
+                <div class="col-md-2">
+                    <select class="form-select" id="ordenar" onchange="ordenarTabla()">
+                        <option value="nombre">Por Nombre</option>
+                        <option value="grado">Por Grado</option>
+                        <option value="promedio">Por Promedio</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estadísticas Rápidas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-people-fill text-primary" style="font-size: 2rem;"></i>
+                    <h3 class="mt-2 mb-0">{{ estudiantes|length }}</h3>
+                    <small class="text-muted">Total Estudiantes</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-star-fill text-warning" style="font-size: 2rem;"></i>
+                    <h3 class="mt-2 mb-0">{{ "%.2f"|format((estudiantes|map(attribute='promedio_anual')|sum / estudiantes|length)) if estudiantes else 0 }}</h3>
+                    <small class="text-muted">Promedio General</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-trophy-fill text-success" style="font-size: 2rem;"></i>
+                    <h3 class="mt-2 mb-0">{{ estudiantes|selectattr('promedio_anual', 'ge', 4.5)|list|length }}</h3>
+                    <small class="text-muted">Excelentes</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 2rem;"></i>
+                    <h3 class="mt-2 mb-0">{{ estudiantes|selectattr('promedio_anual', 'lt', 3.5)|list|length }}</h3>
+                    <small class="text-muted">En Riesgo</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabla de Estudiantes -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="tablaEstudiantes">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Grado</th>
+                            <th>Edad</th>
+                            <th>Género</th>
+                            <th>Docente</th>
+                            <th>Promedio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for estudiante in estudiantes %}
+                        <tr class="estudiante-row" data-grado="{{ estudiante.grado }}" 
+                            data-promedio="{{ estudiante.promedio_anual }}"
+                            onclick="window.location='{{ url_for('detalle_estudiante', id_est=estudiante.id_est) }}'">
+                            <td><strong>{{ estudiante.id_est }}</strong></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if estudiante.genero == 'M' %}
+                                    <i class="bi bi-person-circle text-primary me-2" style="font-size: 1.5rem;"></i>
+                                    {% else %}
+                                    <i class="bi bi-person-circle text-danger me-2" style="font-size: 1.5rem;"></i>
+                                    {% endif %}
+                                    <span>{{ estudiante.nombre }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ estudiante.grado }}</span>
+                            </td>
+                            <td>{{ estudiante.edad }} años</td>
+                            <td>
+                                {% if estudiante.genero == 'M' %}
+                                <i class="bi bi-gender-male text-primary"></i> M
+                                {% else %}
+                                <i class="bi bi-gender-female text-danger"></i> F
+                                {% endif %}
+                            </td>
+                            <td><small>{{ estudiante.id_docente }}</small></td>
+                            <td>
+                                {% set promedio = estudiante.promedio_anual %}
+                                {% if promedio >= 4.5 %}
+                                    <span class="promedio-badge badge bg-success">{{ "%.2f"|format(promedio) }}</span>
+                                {% elif promedio >= 4.0 %}
+                                    <span class="promedio-badge badge bg-info">{{ "%.2f"|format(promedio) }}</span>
+                                {% elif promedio >= 3.5 %}
+                                    <span class="promedio-badge badge bg-warning">{{ "%.2f"|format(promedio) }}</span>
+                                {% else %}
+                                    <span class="promedio-badge badge bg-danger">{{ "%.2f"|format(promedio) }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group" onclick="event.stopPropagation()">
+                                    <a href="{{ url_for('detalle_estudiante', id_est=estudiante.id_est) }}" 
+                                       class="btn btn-outline-primary" title="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <button class="btn btn-outline-secondary" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if not estudiantes %}
+            <div class="text-center p-5">
+                <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                <p class="text-muted mt-3">No se encontraron estudiantes</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Estudiante -->
+<div class="modal fade" id="modalNuevoEstudiante">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-person-plus me-2"></i>
+                    Nuevo Estudiante
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/estudiantes/crear">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ID Estudiante</label>
+                        <input type="text" class="form-control" name="id_est" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-control" name="nombre" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Grado</label>
+                            <select class="form-select" name="grado" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="Transición">Transición</option>
+                                <option value="1°">1°</option>
+                                <option value="2°">2°</option>
+                                <option value="3°">3°</option>
+                                <option value="4°">4°</option>
+                                <option value="5°">5°</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Edad</label>
+                            <input type="number" class="form-control" name="edad" min="4" max="15" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Género</label>
+                        <select class="form-select" name="genero" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="M">Masculino</option>
+                            <option value="F">Femenino</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Docente Asignado</label>
+                        <select class="form-select" name="id_docente" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="D01">D01 - Ana María López</option>
+                            <option value="D02">D02 - Carlos Andrés Ruiz</option>
+                            <option value="D03">D03 - Laura Isabel Torres</option>
+                            <option value="D04">D04 - Diego Fernando Gómez</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Búsqueda en tiempo real
+    document.getElementById('buscarEstudiante').addEventListener('input', function() {
+        const filter = this.value.toLowerCase();
+        const rows = document.querySelectorAll('.estudiante-row');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(filter) ? '' : 'none';
+        });
+    });
+    
+    // Filtrar por grado
+    function filtrarPorGrado() {
+        const grado = document.getElementById('filtroGrado').value;
+        window.location.href = '{{ url_for("estudiantes") }}?grado=' + grado;
+    }
+    
+    // Filtrar por promedio
+    function filtrarPorPromedio() {
+        const filtro = document.getElementById('filtroPromedio').value;
+        const rows = document.querySelectorAll('.estudiante-row');
+        
+        rows.forEach(row => {
+            const promedio = parseFloat(row.dataset.promedio);
+            let mostrar = true;
+            
+            if (filtro === 'excelente' && promedio < 4.5) mostrar = false;
+            if (filtro === 'bueno' && (promedio < 4.0 || promedio >= 4.5)) mostrar = false;
+            if (filtro === 'aceptable' && (promedio < 3.5 || promedio >= 4.0)) mostrar = false;
+            if (filtro === 'bajo' && promedio >= 3.5) mostrar = false;
+            
+            row.style.display = mostrar ? '' : 'none';
+        });
+    }
+    
+    // Exportar a CSV (desde main.js)
+    function exportTableToCSV(tableId, filename) {
+        window.appUtils.exportTableToCSV(tableId, filename);
+    }
+</script>
+{% endblock %}

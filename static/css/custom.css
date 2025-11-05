@@ -1,0 +1,614 @@
+/* ==========================================
+   Sistema de Monitoreo Estudiantil
+   Colegio Campestre El Cafetal
+   Estilos Personalizados
+   ========================================== */
+
+/* Variables CSS - Colores del Colegio */
+:root {
+    /* Colores Principales */
+    --color-primario: #2E7D32;
+    --color-primario-oscuro: #1B5E20;
+    --color-primario-claro: #66BB6A;
+    
+    /* Colores Secundarios */
+    --color-secundario: #FF6B35;
+    --color-exito: #4CAF50;
+    --color-info: #2196F3;
+    --color-alerta: #FFC107;
+    --color-peligro: #F44336;
+    
+    /* Colores de Fondo */
+    --bg-claro: #f8f9fa;
+    --bg-blanco: #ffffff;
+    --bg-gris: #e9ecef;
+    
+    /* Sombras */
+    --sombra-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+    --sombra-md: 0 4px 15px rgba(0, 0, 0, 0.1);
+    --sombra-lg: 0 8px 25px rgba(0, 0, 0, 0.15);
+    
+    /* Bordes */
+    --radio-sm: 8px;
+    --radio-md: 12px;
+    --radio-lg: 15px;
+    --radio-xl: 20px;
+    
+    /* Transiciones */
+    --transicion: all 0.3s ease;
+}
+
+/* ==========================================
+   ESTILOS GLOBALES
+   ========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-claro);
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Scrollbar personalizado */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-gris);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-primario);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primario-oscuro);
+}
+
+/* ==========================================
+   NAVBAR
+   ========================================== */
+
+.navbar {
+    background: linear-gradient(135deg, var(--color-primario) 0%, var(--color-primario-oscuro) 100%);
+    box-shadow: var(--sombra-md);
+    padding: 1rem 0;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.3rem;
+    transition: var(--transicion);
+}
+
+.navbar-brand:hover {
+    transform: scale(1.05);
+}
+
+/* ==========================================
+   SIDEBAR
+   ========================================== */
+
+.sidebar {
+    min-height: calc(100vh - 56px);
+    background: var(--bg-blanco);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 56px;
+}
+
+.sidebar a {
+    color: #495057;
+    padding: 15px 20px;
+    display: block;
+    text-decoration: none;
+    transition: var(--transicion);
+    border-left: 4px solid transparent;
+    font-weight: 500;
+}
+
+.sidebar a:hover {
+    background-color: var(--bg-claro);
+    color: var(--color-primario);
+    border-left-color: var(--color-primario);
+    padding-left: 25px;
+}
+
+.sidebar a.active {
+    background-color: rgba(46, 125, 50, 0.1);
+    color: var(--color-primario);
+    border-left-color: var(--color-primario);
+    font-weight: bold;
+}
+
+.sidebar a i {
+    width: 25px;
+    text-align: center;
+}
+
+/* ==========================================
+   CARDS Y CONTENEDORES
+   ========================================== */
+
+.card {
+    border: none;
+    border-radius: var(--radio-lg);
+    box-shadow: var(--sombra-sm);
+    transition: var(--transicion);
+}
+
+.card:hover {
+    box-shadow: var(--sombra-md);
+    transform: translateY(-3px);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--color-primario) 0%, var(--color-primario-oscuro) 100%);
+    color: white;
+    font-weight: bold;
+    border-radius: var(--radio-lg) var(--radio-lg) 0 0 !important;
+}
+
+/* ==========================================
+   TARJETAS DE ESTADÍSTICAS
+   ========================================== */
+
+.stat-card {
+    border-radius: var(--radio-lg);
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: var(--sombra-md);
+    transition: var(--transicion);
+    border: none;
+    overflow: hidden;
+    position: relative;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--sombra-lg);
+}
+
+.stat-card.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.stat-card.success {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.stat-card.warning {
+    background: linear-gradient(135deg, #FFA726 0%, #FB8C00 100%);
+    color: white;
+}
+
+.stat-card.info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.stat-number {
+    font-size: 2.8rem;
+    font-weight: bold;
+    margin: 10px 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stat-icon {
+    font-size: 3.5rem;
+    opacity: 0.9;
+}
+
+/* ==========================================
+   BOTONES
+   ========================================== */
+
+.btn {
+    border-radius: var(--radio-md);
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: var(--transicion);
+    border: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--color-primario) 0%, var(--color-primario-oscuro) 100%);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(244, 67, 54, 0.3);
+}
+
+.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 193, 7, 0.3);
+}
+
+/* ==========================================
+   TABLAS
+   ========================================== */
+
+.table {
+    background: white;
+    border-radius: var(--radio-md);
+    overflow: hidden;
+    box-shadow: var(--sombra-sm);
+}
+
+.table thead {
+    background: var(--color-primario);
+    color: white;
+}
+
+.table thead th {
+    border: none;
+    padding: 15px;
+    font-weight: 600;
+}
+
+.table tbody tr {
+    transition: var(--transicion);
+}
+
+.table tbody tr:hover {
+    background-color: rgba(46, 125, 50, 0.05);
+    transform: scale(1.01);
+}
+
+.table tbody td {
+    padding: 12px 15px;
+    vertical-align: middle;
+}
+
+/* ==========================================
+   FORMULARIOS
+   ========================================== */
+
+.form-control, .form-select {
+    border-radius: var(--radio-md);
+    border: 2px solid #e0e0e0;
+    padding: 12px 15px;
+    transition: var(--transicion);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 0.2rem rgba(46, 125, 50, 0.25);
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+}
+
+/* ==========================================
+   BADGES Y ETIQUETAS
+   ========================================== */
+
+.badge {
+    padding: 8px 15px;
+    border-radius: var(--radio-xl);
+    font-weight: 500;
+}
+
+.badge-custom {
+    padding: 8px 15px;
+    border-radius: var(--radio-xl);
+    font-weight: 500;
+}
+
+/* ==========================================
+   ALERTAS
+   ========================================== */
+
+.alert {
+    border-radius: var(--radio-md);
+    border: none;
+    box-shadow: var(--sombra-sm);
+    padding: 15px 20px;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    color: #721c24;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+    color: #856404;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    color: #0c5460;
+}
+
+/* ==========================================
+   GRÁFICAS
+   ========================================== */
+
+.chart-container {
+    background: white;
+    border-radius: var(--radio-lg);
+    padding: 25px;
+    box-shadow: var(--sombra-md);
+    margin-bottom: 25px;
+}
+
+/* ==========================================
+   MODALES
+   ========================================== */
+
+.modal-content {
+    border-radius: var(--radio-lg);
+    border: none;
+    box-shadow: var(--sombra-lg);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, var(--color-primario) 0%, var(--color-primario-oscuro) 100%);
+    color: white;
+    border-radius: var(--radio-lg) var(--radio-lg) 0 0;
+}
+
+.modal-footer {
+    border-top: none;
+    padding: 20px;
+}
+
+/* ==========================================
+   LOADERS Y SPINNERS
+   ========================================== */
+
+.spinner-border {
+    color: var(--color-primario);
+}
+
+.loader {
+    border: 4px solid var(--bg-gris);
+    border-top: 4px solid var(--color-primario);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ==========================================
+   EFECTOS DE HOVER
+   ========================================== */
+
+.hover-shadow {
+    transition: var(--transicion);
+}
+
+.hover-shadow:hover {
+    box-shadow: var(--sombra-lg);
+    transform: translateY(-5px);
+}
+
+.hover-scale {
+    transition: var(--transicion);
+}
+
+.hover-scale:hover {
+    transform: scale(1.05);
+}
+
+/* ==========================================
+   UTILIDADES
+   ========================================== */
+
+.text-primario {
+    color: var(--color-primario) !important;
+}
+
+.bg-primario {
+    background-color: var(--color-primario) !important;
+}
+
+.border-primario {
+    border-color: var(--color-primario) !important;
+}
+
+/* Espaciado */
+.mt-custom {
+    margin-top: 30px;
+}
+
+.mb-custom {
+    margin-bottom: 30px;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+/* Tablets */
+@media (max-width: 992px) {
+    .sidebar {
+        min-height: auto;
+        position: relative;
+    }
+    
+    .stat-number {
+        font-size: 2.2rem;
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
+    }
+}
+
+/* Móviles */
+@media (max-width: 768px) {
+    .stat-card {
+        padding: 20px;
+    }
+    
+    .stat-number {
+        font-size: 1.8rem;
+    }
+    
+    .stat-icon {
+        font-size: 2rem;
+    }
+    
+    .table {
+        font-size: 0.9rem;
+    }
+    
+    .btn {
+        padding: 8px 15px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Móviles pequeños */
+@media (max-width: 576px) {
+    .navbar-brand {
+        font-size: 1rem;
+    }
+    
+    .card {
+        margin-bottom: 15px;
+    }
+    
+    .stat-card {
+        padding: 15px;
+    }
+}
+
+/* ==========================================
+   ANIMACIONES
+   ========================================== */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.slide-in {
+    animation: slideIn 0.5s ease-out;
+}
+
+/* ==========================================
+   MODO OSCURO (OPCIONAL)
+   ========================================== */
+
+@media (prefers-color-scheme: dark) {
+    /* Comentado por defecto, descomentar si se quiere modo oscuro
+    body {
+        background-color: #1a1a1a;
+        color: #e0e0e0;
+    }
+    
+    .card {
+        background-color: #2a2a2a;
+        color: #e0e0e0;
+    }
+    */
+}
+
+/* ==========================================
+   IMPRESIÓN
+   ========================================== */
+
+@media print {
+    .navbar, .sidebar, .btn, .no-print {
+        display: none !important;
+    }
+    
+    body {
+        background: white;
+    }
+    
+    .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+   ========================================== */
+
+/* Focus visible para teclado */
+*:focus-visible {
+    outline: 3px solid var(--color-primario);
+    outline-offset: 2px;
+}
+
+/* Texto de alto contraste */
+.high-contrast {
+    font-weight: 600;
+    color: #000;
+}
+
+/* ==========================================
+   FIN DE ESTILOS
+   ========================================== */

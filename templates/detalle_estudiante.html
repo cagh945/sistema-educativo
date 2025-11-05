@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block title %}{{ estudiante.nombre }}{% endblock %}
+
+{% block chart_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .perfil-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .stat-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+    }
+    
+    .stat-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+    
+    .asistencia-calendar {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+    }
+    
+    .dia-asistencia {
+        aspect-ratio: 1;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .dia-presente { background: #4CAF50; color: white; }
+    .dia-ausente { background: #F44336; color: white; }
+    .dia-justificado { background: #FFC107; color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('estudiantes') }}">Estudiantes</a></li>
+            <li class="breadcrumb-item active">{{ estudiante.nombre }}</li>
+        </ol>
+    </nav>
+    
+    <!-- Perfil Header -->
+    <div class="perfil-header">
+        <div class="row align-items-center">
+            <div class="col-md-2 text-center">
+                <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                     style="width: 100px; height: 100px;">
+                    {% if estudiante.genero == 'M' %}
+                    <i class="bi bi-person-circle text-primary" style="font-size: 4rem;"></i>
+                    {% else %}
+                    <i class="bi bi-person-circle text-danger" style="font-size: 4rem;"></i>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="col-md-7">
+                <h2 class="mb-1">{{ estudiante.nombre }}</h2>
+                <p class="mb-2">
+                    <i class="bi bi-mortarboard me-2"></i>
+                    <strong>ID:</strong> {{ estudiante.id_est }} | 
+                    <strong>Grado:</strong> {{ estudiante.grado }} | 
+                    <strong>Edad:</strong> {{ estudiante.edad }} años
+                </p>
+                <p class="mb-0">
+                    <i class="bi bi-person-badge me-2"></i>
+                    <strong>Docente:</strong> {{ estudiante.id_docente }}
+                </p>
+            </div>
+            
+            <div class="col-md-3 text-end">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-light" onclick="window.print()">
+                        <i class="bi bi-printer me-2"></i>Imprimir
+                    </button>
+                    <button class="btn btn-outline-light">
+                        <i class="bi bi-download me-2"></i>Exportar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estadísticas Principales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-box">
+                <i class="bi bi-graph-up-arrow text-primary" style="font-size: 2.5rem;"></i>
+                <div class="stat-number text-primary">{{ "%.2f"|format(estudiante.promedio_anual) }}</div>
+                <small class="text-muted">Promedio Anual</small>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-box">
+                <i class="bi bi-calendar-check-fill text-success" style="font-size: 2.5rem;"></i>
+                <div class="stat-number text-success">{{ "%.1f"|format(porcentaje_asistencia) }}%</div>
+                <small class="text-muted">Asistencia</small>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-box">
+                <i class="bi bi-book-fill text-info" style="font-size: 2.5rem;"></i>
+                <div class="stat-number text-info">{{ calificaciones|length }}</div>
+                <small class="text-muted">Calificaciones</small>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-box">
+                <i class="bi bi-bell-fill text-warning" style="font-size: 2.5rem;"></i>
+                <div class="stat-number text-warning">{{ alertas|length }}</div>
+                <small class="text-muted">Alertas Activas</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contenido Principal -->
+    <div class="row">
+        <!-- Columna Izquierda -->
+        <div class="col-lg-8">
+            <!-- Rendimiento Académico -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-graph-up text-primary me-2"></i>
+                        Rendimiento Académico
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="rendimientoChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Calificaciones por Materia -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-journal-text text-info me-2"></i>
+                        Calificaciones por Materia y Periodo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Materia</th>
+                                    <th>Periodo 1</th>
+                                    <th>Periodo 2</th>
+                                    <th>Periodo 3</th>
+                                    <th>Periodo 4</th>
+                                    <th>Promedio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set materias = {} %}
+                                {% for cal in calificaciones %}
+                                    {% if cal.materia not in materias %}
+                                        {% set _ = materias.update({cal.materia: {1: '-', 2: '-', 3: '-', 4: '-'}}) %}
+                                    {% endif %}
+                                    {% set _ = materias[cal.materia].update({cal.periodo: cal.nota}) %}
+                                {% endfor %}
+                                
+                                {% for materia, periodos in materias.items() %}
+                                <tr>
+                                    <td><strong>{{ materia }}</strong></td>
+                                    {% for p in [1, 2, 3, 4] %}
+                                    <td>
+                                        {% if periodos[p] != '-' %}
+                                            {% set nota = periodos[p] %}
+                                            {% if nota >= 4.0 %}
+                                                <span class="badge bg-success">{{ "%.2f"|format(nota) }}</span>
+                                            {% elif nota >= 3.5 %}
+                                                <span class="badge bg-info">{{ "%.2f"|format(nota) }}</span>
+                                            {% elif nota >= 3.0 %}
+                                                <span class="badge bg-warning">{{ "%.2f"|format(nota) }}</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">{{ "%.2f"|format(nota) }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                    <td>
+                                        {% set notas_validas = [periodos[p] for p in [1,2,3,4] if periodos[p] != '-'] %}
+                                        {% if notas_validas %}
+                                            {% set promedio = (notas_validas|sum / notas_validas|length) %}
+                                            <strong>{{ "%.2f"|format(promedio) }}</strong>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Columna Derecha -->
+        <div class="col-lg-4">
+            <!-- Información Personal -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-person-lines-fill me-2"></i>
+                        Información Personal
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="bi bi-hash text-muted me-2"></i>
+                            <strong>ID:</strong> {{ estudiante.id_est }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-mortarboard text-muted me-2"></i>
+                            <strong>Grado:</strong> {{ estudiante.grado }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-cake text-muted me-2"></i>
+                            <strong>Edad:</strong> {{ estudiante.edad }} años
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-gender-ambiguous text-muted me-2"></i>
+                            <strong>Género:</strong> 
+                            {% if estudiante.genero == 'M' %}Masculino{% else %}Femenino{% endif %}
+                        </li>
+                        <li class="mb-0">
+                            <i class="bi bi-person-badge text-muted me-2"></i>
+                            <strong>Docente:</strong> {{ estudiante.id_docente }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Alertas Activas -->
+            {% if alertas %}
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Alertas Activas ({{ alertas|length }})
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% for alerta in alertas %}
+                    <div class="alert alert-{{ 'danger' if alerta.nivel == 'alta' else 'warning' }} mb-2">
+                        <small>
+                            <strong>{{ alerta.tipo|title }}:</strong><br>
+                            {{ alerta.mensaje }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Resumen de Asistencia -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-calendar-week me-2"></i>
+                        Resumen de Asistencia
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <canvas id="asistenciaChart"></canvas>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="bi bi-check-circle-fill text-success me-2"></i>Presente</span>
+                        <strong id="totalPresente">-</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="bi bi-x-circle-fill text-danger me-2"></i>Ausente</span>
+                        <strong id="totalAusente">-</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><i class="bi bi-file-text-fill text-warning me-2"></i>Justificado</span>
+                        <strong id="totalJustificado">-</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Gráfica de Rendimiento por Periodo
+    const ctxRendimiento = document.getElementById('rendimientoChart').getContext('2d');
+    
+    // Obtener datos de calificaciones por periodo
+    const calificaciones = {{ calificaciones|tojson }};
+    
+    // Procesar datos por periodo
+    const promediosPorPeriodo = {1: [], 2: [], 3: [], 4: []};
+    
+    calificaciones.forEach(cal => {
+        if (!promediosPorPeriodo[cal.periodo]) {
+            promediosPorPeriodo[cal.periodo] = [];
+        }
+        promediosPorPeriodo[cal.periodo].push(cal.nota);
+    });
+    
+    const dataRendimiento = [1, 2, 3, 4].map(p => {
+        const notas = promediosPorPeriodo[p];
+        return notas.length > 0 ? notas.reduce((a, b) => a + b) / notas.length : 0;
+    });
+    
+    new Chart(ctxRendimiento, {
+        type: 'line',
+        data: {
+            labels: ['Periodo 1', 'Periodo 2', 'Periodo 3', 'Periodo 4'],
+            datasets: [{
+                label: 'Promedio',
+                data: dataRendimiento,
+                borderColor: '#2E7D32',
+                backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 5,
+                    ticks: { stepSize: 0.5 }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+    
+    // Gráfica de Asistencia (Dona)
+    const ctxAsistencia = document.getElementById('asistenciaChart').getContext('2d');
+    
+    // Calcular porcentajes (simulado - deberías obtenerlo del backend)
+    const totalPresente = Math.round({{ porcentaje_asistencia }});
+    const totalAusente = Math.round((100 - {{ porcentaje_asistencia }}) * 0.7);
+    const totalJustificado = 100 - totalPresente - totalAusente;
+    
+    document.getElementById('totalPresente').textContent = totalPresente + '%';
+    document.getElementById('totalAusente').textContent = totalAusente + '%';
+    document.getElementById('totalJustificado').textContent = totalJustificado + '%';
+    
+    new Chart(ctxAsistencia, {
+        type: 'doughnut',
+        data: {
+            labels: ['Presente', 'Ausente', 'Justificado'],
+            datasets: [{
+                data: [totalPresente, totalAusente, totalJustificado],
+                backgroundColor: ['#4CAF50', '#F44336', '#FFC107']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+{% endblock %}
